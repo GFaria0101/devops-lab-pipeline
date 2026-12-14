@@ -18,6 +18,9 @@ pipeline {
         IMAGE      = 'devops-lab-app'
         NAMESPACE  = 'devops-lab'
         KUBECONFIG = "${WORKSPACE}/.kubeconfig"
+        // Parâmetros só viram variáveis de ambiente a partir do 2º build;
+        // copiá-los aqui garante que o shell os enxergue já no 1º.
+        CLUSTER_NAME = "${params.CLUSTER_NAME ?: 'devops-lab'}"
     }
 
     stages {
