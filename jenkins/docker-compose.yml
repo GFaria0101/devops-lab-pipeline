@@ -9,16 +9,15 @@ services:
     ports:
       - "8088:8080"
     environment:
-      JAVA_OPTS: >-
-        -Djenkins.install.runSetupWizard=false
-        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
       CASC_JENKINS_CONFIG: /var/jenkins_casc/casc.yaml
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-admin}
+      # Repositório de onde o pipeline lê o código (troque para usar um fork)
+      GIT_REPO_URL: ${GIT_REPO_URL:-https://github.com/GFaria0101/devops-lab-pipeline.git}
     volumes:
       - jenkins-home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
       - ./casc.yaml:/var/jenkins_casc/casc.yaml:ro
-      - ..:/repo:ro # o próprio repositório Git do projeto
     networks:
       - kind
     restart: unless-stopped

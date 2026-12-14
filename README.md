@@ -8,7 +8,7 @@ dashboards no **Grafana** — tudo rodando localmente em uma máquina **Linux**.
 ## Arquitetura
 
 ```
-  dev ──git commit──► Repositório Git
+  dev ──git push────► GitHub
                             │ (poll a cada 2 min)
                             ▼
                    ┌──────────────────┐
@@ -27,7 +27,7 @@ dashboards no **Grafana** — tudo rodando localmente em uma máquina **Linux**.
 | Ferramenta | Onde aparece |
 |---|---|
 | **Linux** | `scripts/setup-linux.sh` (instala tudo), `Makefile`, scripts bash, imagem com usuário não-root |
-| **Git** | Versionamento, `.gitignore`/`.gitattributes`, Jenkins faz checkout e *poll* do repositório |
+| **Git** | Versionamento, `.gitignore`/`.gitattributes`, Jenkins faz checkout e *poll* do repositório no GitHub a cada 2 min |
 | **Docker** | `Dockerfile` multi-stage, `docker-compose.yml` (ambiente rápido), Jenkins em container |
 | **Kubernetes** | `k8s/` — Deployment com probes/limites/rolling update, Service, ServiceMonitor, PrometheusRule |
 | **Jenkins** | `Jenkinsfile` (pipeline declarativo) + `jenkins/` (imagem, plugins, JCasC com job pré-criado) |
@@ -57,7 +57,8 @@ dashboards no **Grafana** — tudo rodando localmente em uma máquina **Linux**.
 Ubuntu 22.04/24.04 (ou **WSL2 com Ubuntu** no Windows), ~8 GB de RAM livres.
 
 ```bash
-chmod +x scripts/*.sh
+git clone https://github.com/GFaria0101/devops-lab-pipeline.git
+cd devops-lab-pipeline
 make setup        # instala Docker, kubectl, kind, Terraform (pede sudo)
 # faça logout/login para usar docker sem sudo
 ```
@@ -80,8 +81,8 @@ make compose-up
 make infra-up                 # cluster kind + Prometheus + Grafana (~5 min)
 kubectl get nodes
 
-# 2. Git: o Jenkins lê este repositório (branch main)
-git init -b main && git add . && git commit -m "feat: projeto inicial"
+# 2. Git: o Jenkins lê o código direto do GitHub (branch main).
+#    Para usar um fork:  export GIT_REPO_URL=https://github.com/<voce>/devops-lab-pipeline.git
 
 # 3. Jenkins (já vem com usuário admin e o job "devops-lab" criados)
 make jenkins-up               # http://localhost:8088  (admin/admin)
@@ -102,8 +103,8 @@ make urls
 ### Ciclo de CI/CD na prática
 
 1. Altere algo em `app/app.py` (ex.: a mensagem do `/`).
-2. `git commit -am "feat: nova mensagem"`
-3. Em até 2 minutos o Jenkins detecta o commit, roda os testes, constrói
+2. `git commit -am "feat: nova mensagem" && git push`
+3. Em até 2 minutos o Jenkins detecta o push no GitHub, roda os testes, constrói
    `devops-lab-app:<build>-<sha>`, faz o deploy com *rolling update* e valida.
 4. Se algo falhar, o pipeline executa `kubectl rollout undo` automaticamente.
 

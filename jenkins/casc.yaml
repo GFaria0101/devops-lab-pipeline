@@ -13,9 +13,10 @@ jenkins:
       allowAnonymousRead: false
 
 jobs:
-  - script: >
+  - script: |
       pipelineJob('devops-lab') {
         description('CI/CD: lint/testes -> imagem Docker -> deploy no Kubernetes (kind)')
+        // Polling: o Jenkins local não recebe webhooks do GitHub (localhost)
         properties {
           pipelineTriggers {
             triggers {
@@ -27,7 +28,7 @@ jobs:
           cpsScm {
             scm {
               git {
-                remote { url('file:///repo') }
+                remote { url('${GIT_REPO_URL}') }
                 branch('*/main')
               }
             }
