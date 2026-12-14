@@ -14,6 +14,9 @@ spec:
     - port: http
       path: /metrics
       interval: 15s
+      # A app já exporta o label "endpoint" (rota HTTP). Sem isto, o Operator
+      # o sobrescreve com o nome da porta ("http") e renomeia o original.
+      honorLabels: true
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
