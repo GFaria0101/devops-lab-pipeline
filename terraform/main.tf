@@ -88,6 +88,23 @@ resource "helm_release" "kube_prometheus_stack" {
       }
     }
     alertmanager = { enabled = true }
+
+    # No kind, etcd, scheduler, controller-manager e kube-proxy expõem métricas
+    # só em 127.0.0.1 dentro do nó: o Prometheus não alcança e dispara alarmes
+    # falsos (TargetDown, etcdMembersDown...). Desliga a coleta e as regras deles.
+    kubeEtcd              = { enabled = false }
+    kubeScheduler         = { enabled = false }
+    kubeControllerManager = { enabled = false }
+    kubeProxy             = { enabled = false }
+    defaultRules = {
+      rules = {
+        etcd                   = false
+        kubeSchedulerAlerting  = false
+        kubeSchedulerRecording = false
+        kubeControllerManager  = false
+        kubeProxy              = false
+      }
+    }
   })]
 }
 
