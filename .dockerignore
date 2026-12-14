@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+terraform/
+k8s/
+jenkins/
+monitoring/
+tests/
+*.md

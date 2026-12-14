@@ -1,0 +1,33 @@
+groups:
+  - name: devops-lab-app
+    rules:
+      - alert: AppDown
+        expr: up{job="devops-lab-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Aplicação fora do ar"
+          description: "O alvo {{ $labels.instance }} não responde há mais de 1 minuto."
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(app_requests_total{status=~"5.."}[5m]))
+            / sum(rate(app_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taxa de erros 5xx acima de 5%"
+          description: "Taxa atual: {{ $value | humanizePercentage }}."
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(app_request_latency_seconds_bucket[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latência p95 acima de 500ms"
+          description: "p95 atual: {{ $value | humanizeDuration }}."

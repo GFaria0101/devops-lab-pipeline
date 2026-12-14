@@ -1,0 +1,31 @@
+# Jenkins em container, com acesso ao Docker do host e à rede do cluster kind.
+# Pré-requisito: o cluster já criado pelo Terraform (cria a rede docker "kind").
+services:
+  jenkins:
+    build: .
+    image: devops-lab-jenkins:local
+    container_name: devops-lab-jenkins
+    user: root # apenas para laboratório: acesso ao /var/run/docker.sock
+    ports:
+      - "8088:8080"
+    environment:
+      JAVA_OPTS: >-
+        -Djenkins.install.runSetupWizard=false
+        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      CASC_JENKINS_CONFIG: /var/jenkins_casc/casc.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-admin}
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./casc.yaml:/var/jenkins_casc/casc.yaml:ro
+      - ..:/repo:ro # o próprio repositório Git do projeto
+    networks:
+      - kind
+    restart: unless-stopped
+
+volumes:
+  jenkins-home:
+
+networks:
+  kind:
+    external: true

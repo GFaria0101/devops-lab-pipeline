@@ -1,0 +1,3 @@
+# Garante finais de linha Linux (LF), mesmo editando no Windows
+* text=auto eol=lf
+*.png binary

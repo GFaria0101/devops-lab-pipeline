@@ -1,0 +1,2 @@
+cluster_name           = "devops-lab"
+grafana_admin_password = "troque-esta-senha"
